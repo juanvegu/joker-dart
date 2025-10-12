@@ -58,8 +58,8 @@ Joker.stop();
 | Package | Pub.dev | Status | Description |
 |---------|---------|--------|-------------|
 | **[joker](packages/joker)** | [![pub](https://img.shields.io/pub/v/joker.svg)](https://pub.dev/packages/joker) | ✅ Available | Core library - works on native platforms |
-| **[joker_http](packages/joker_http)** | ✅ Available  | ✅ Ready | HTTP client adapter for all platform |
-| **[joker_dio](packages/joker_dio)** | ✅ Available | ✅ Ready | Dio interceptor for all platform |
+| **[joker_http](packages/joker_http)** | [![pub](https://img.shields.io/pub/v/joker_http.svg)](https://pub.dev/packages/joker_http)  | ✅ Available | HTTP client adapter for all platform |
+| **[joker_dio](packages/joker_dio)** | [![pub](https://img.shields.io/pub/v/joker_dio.svg)](https://pub.dev/packages/joker_dio) | ✅ Available | Dio interceptor for all platform |
 
 ## Getting Started
 

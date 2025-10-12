@@ -19,8 +19,10 @@ On native platforms (mobile, desktop, server), Joker uses `HttpOverrides` to aut
 
 ```yaml
 dependencies:
+  dio: any
+
+dev_dependencies:
   joker_dio: ^0.0.1  # Includes joker as dependency
-  dio: ^5.0.0
 ```
 
 > **Note**: You don't need to add `joker` separately - `joker_dio` includes it and re-exports everything!
