@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Conditional imports for platform-specific implementations.
+- Improved support for web applications.
+- Updated dependencies for better compatibility.
+
 ## 0.1.1+1
 
 - **Improved compatibility** with `dio` and `http` packages by fixing several `noSuchMethod` errors in HTTP client implementations

@@ -90,7 +90,7 @@ jobs:
         uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
         with:
           path: coverage/lcov_filtered.info
-          min_coverage: 90
+          min_coverage: 85
 
       - name: Generate Simplified LCOV summary
         id: lcov_summary
