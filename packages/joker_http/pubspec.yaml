@@ -1,6 +1,6 @@
 name: joker_http
 description: Companion package for Joker. Enables HTTP request mocking with package:http on all platforms, including web, via a compatible client.
-version: 0.1.1
+version: 0.1.1+1
 resolution: workspace
 homepage: https://github.com/juanvegu/joker_dart
 repository: https://github.com/juanvegu/joker_dart/tree/main/packages/joker_http
@@ -18,7 +18,7 @@ platforms:
 
 dependencies:
   http: ^1.5.0
-  joker: ^0.2.1
+  joker: ^0.2.1+1
 
 dev_dependencies:
   lints: ^6.0.0
