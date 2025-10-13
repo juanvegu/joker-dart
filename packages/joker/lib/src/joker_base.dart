@@ -7,7 +7,7 @@ import 'matchers/url_matcher.dart';
 // Conditional imports for platform-specific implementations
 import 'joker_platform_stub.dart'
     if (dart.library.io) 'joker_platform_native.dart'
-    if (dart.library.html) 'joker_platform_web.dart';
+    if (dart.library.js_interop) 'joker_platform_web.dart';
 
 // Conditional imports for file operations
 import 'joker_stub_file_stub.dart'

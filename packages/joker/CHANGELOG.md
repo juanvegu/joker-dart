@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1
+## 0.2.1+1
 
 ### 🌐 Web and WASM Compatibility Improvements
 
@@ -14,15 +14,19 @@
   - `Joker.stubJsonFile()` now uses platform-specific implementations
   - File operations only available on native platforms (mobile, desktop, server)
   - Clear error messages on web when trying to use file operations
-- **Added explicit platform declarations** in `pubspec.yaml`
+- **Added explicit platform declarations** in `pubspec.yaml` including `web`
 - **Made `stubUrl()` method public** for advanced use cases
 - **Updated documentation** to indicate platform-specific limitations
+- **Migrated to WASM-ready conditional imports** using `dart.library.js_interop` instead of deprecated `dart.library.html`
+  - Package is now fully WASM-compatible
+  - No imports of non-WASM compliant libraries (`dart:html`, `dart:js`, etc.)
+  - Ready for future WASM compilation targets
 
 ### Platform Support
 
 - ✅ **Native platforms** (Android, iOS, Linux, macOS, Windows): Full support with automatic HTTP interception
 - ✅ **Web platform**: Package imports successfully, core stubbing works, requires `joker_http` or `joker_dio` for HTTP interception
-- ✅ **WASM**: Compatible (no `dart:io` in shared code)
+- ✅ **WASM**: Fully compatible and ready for WASM compilation (no non-WASM compliant libraries)
 
 ### Breaking Changes
 
