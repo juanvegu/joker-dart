@@ -1,5 +1,5 @@
 name: joker_http
-description: A starting point for Dart libraries or applications.
+description: Companion package for Joker. Enables HTTP request mocking with package:http on all platforms, including web, via a compatible client.
 version: 0.1.0
 resolution: workspace
 homepage: https://github.com/juanvegu/joker_dart
