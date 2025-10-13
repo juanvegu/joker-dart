@@ -101,7 +101,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  joker: ^0.1.0
+  joker: ^0.2.0
 ```
 
 > **📱 Platform Support**: This package is designed for **native platforms** (mobile, desktop, server) where it provides automatic HTTP interception via `HttpOverrides`.

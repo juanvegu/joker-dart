@@ -38,7 +38,7 @@ library;
 ///   // Create Dio with interceptor
 ///   final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
 ///   dio.interceptors.add(JokerDioInterceptor()); // ← From joker_dio
-///   
+///
 ///   final apiService = ApiService(dio);
 ///   runApp(MyApp(apiService: apiService));
 /// }

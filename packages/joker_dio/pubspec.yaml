@@ -1,6 +1,6 @@
 name: joker_dio
-description: A starting point for Dart libraries or applications.
-version: 0.0.1
+description: Companion package for Joker. Enables HTTP request mocking with package:dio on all platforms, including web, via a Dio interceptor.
+version: 0.1.0
 resolution: workspace
 homepage: https://github.com/juanvegu/joker_dart
 repository: https://github.com/juanvegu/joker_dart/tree/main/packages/joker_dio
@@ -9,8 +9,8 @@ environment:
   sdk: ^3.9.0
 
 dependencies:
-  dio:
-  joker: 0.1.1+1
+  dio: ^5.9.0
+  joker: ^0.2.0
 
 dev_dependencies:
   lints: ^6.0.0
