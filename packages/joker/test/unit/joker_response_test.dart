@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:joker/src/joker_response.dart';
+import 'package:joker/src/joker_response_file_io.dart';
 import 'package:joker/src/expections/file_load_exception.dart';
 
 void main() {
@@ -189,7 +190,7 @@ void main() {
       final testData = {'message': 'Hello from file', 'id': 123};
       await jsonFile.writeAsString(jsonEncode(testData));
 
-      final response = await JokerResponse.jsonFile(jsonFile.path);
+      final response = await JokerResponseFile.jsonFile(jsonFile.path);
 
       expect(response.statusCode, equals(200));
       expect(
@@ -214,7 +215,7 @@ void main() {
       final customHeaders = {'x-request-id': 'abc123'};
       const customDelay = Duration(seconds: 2);
 
-      final response = await JokerResponse.jsonFile(
+      final response = await JokerResponseFile.jsonFile(
         jsonFile.path,
         statusCode: 404,
         headers: customHeaders,
@@ -238,7 +239,7 @@ void main() {
       'jsonFile factory throws JokerFileLoadException for non-existent file',
       () async {
         expect(
-          () => JokerResponse.jsonFile('/non/existent/path.json'),
+          () => JokerResponseFile.jsonFile('/non/existent/path.json'),
           throwsA(isA<JokerFileLoadException>()),
         );
       },
@@ -254,7 +255,7 @@ void main() {
         await jsonFile.writeAsString('{ invalid json }');
 
         expect(
-          () => JokerResponse.jsonFile(jsonFile.path),
+          () => JokerResponseFile.jsonFile(jsonFile.path),
           throwsA(isA<JokerFileLoadException>()),
         );
 
@@ -267,7 +268,7 @@ void main() {
       const nonExistentPath = '/definitely/does/not/exist.json';
 
       try {
-        await JokerResponse.jsonFile(nonExistentPath);
+        await JokerResponseFile.jsonFile(nonExistentPath);
         fail('Expected JokerFileLoadException to be thrown');
       } catch (e) {
         expect(e, isA<JokerFileLoadException>());
