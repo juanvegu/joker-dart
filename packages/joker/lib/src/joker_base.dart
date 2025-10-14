@@ -7,7 +7,12 @@ import 'matchers/url_matcher.dart';
 // Conditional imports for platform-specific implementations
 import 'joker_platform_stub.dart'
     if (dart.library.io) 'joker_platform_native.dart'
-    if (dart.library.html) 'joker_platform_web.dart';
+    if (dart.library.js_interop) 'joker_platform_web.dart';
+
+// Conditional imports for file operations
+import 'joker_stub_file_stub.dart'
+    if (dart.library.io) 'joker_stub_file_io.dart'
+    as file_ops;
 
 class Joker {
   /// Returns a list of all currently registered stubs
@@ -105,7 +110,10 @@ class Joker {
   }
 
   /// Internal helper method to create and register URL-based stubs
-  static JokerStub _stubUrl({
+  ///
+  /// This is a lower-level method that can be used to create custom stubs
+  /// with any type of response.
+  static JokerStub stubUrl({
     String? host,
     String? path,
     String? method,
@@ -150,7 +158,7 @@ class Joker {
       headers: headers,
       delay: delay,
     );
-    return _stubUrl(
+    return stubUrl(
       host: host,
       path: path,
       method: method,
@@ -197,7 +205,7 @@ class Joker {
       body: jsonEncode(data),
       delay: delay,
     );
-    return _stubUrl(
+    return stubUrl(
       host: host,
       path: path,
       method: method,
@@ -234,7 +242,7 @@ class Joker {
       headers: headers,
       delay: delay,
     );
-    return _stubUrl(
+    return stubUrl(
       host: host,
       path: path,
       method: method,
@@ -245,6 +253,9 @@ class Joker {
   }
 
   /// Creates a stub for JSON response loaded from a file (asynchronous)
+  ///
+  /// **Note:** This method is only available on native platforms (mobile, desktop, server).
+  /// It will not work on web platforms as they don't support dart:io.
   ///
   /// Example:
   /// ```dart
@@ -265,17 +276,14 @@ class Joker {
     String? name,
     bool removeAfterUse = false,
   }) async {
-    final response = await JokerResponse.jsonFile(
-      filePath,
-      statusCode: statusCode,
-      headers: headers,
-      delay: delay,
-    );
-    return _stubUrl(
+    return file_ops.stubJsonFileImpl(
       host: host,
       path: path,
       method: method,
-      response: response,
+      filePath: filePath,
+      statusCode: statusCode,
+      headers: headers,
+      delay: delay,
       name: name,
       removeAfterUse: removeAfterUse,
     );

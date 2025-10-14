@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.1+1
+
+### 🌐 Web and WASM Compatibility Improvements
+
+- **Fixed Web and WASM compatibility** by removing `dart:io` imports from shared code
+  - Package can now be imported on Web without errors
+  - Core stubbing methods (`stubJson()`, `stubJsonArray()`, `stubText()`) work on all platforms
+  - Automatic HTTP interception via `HttpOverrides` remains **native-only** (mobile, desktop, server)
+  - For Web platform, use companion packages `joker_http` or `joker_dio` for HTTP interception
+- **Refactored file operations** to use conditional imports:
+  - `JokerResponse.jsonFile()` moved to `JokerResponseFile.jsonFile()` extension (native only)
+  - `Joker.stubJsonFile()` now uses platform-specific implementations
+  - File operations only available on native platforms (mobile, desktop, server)
+  - Clear error messages on web when trying to use file operations
+- **Added explicit platform declarations** in `pubspec.yaml` including `web`
+- **Made `stubUrl()` method public** for advanced use cases
+- **Updated documentation** to indicate platform-specific limitations
+- **Migrated to WASM-ready conditional imports** using `dart.library.js_interop` instead of deprecated `dart.library.html`
+  - Package is now fully WASM-compatible
+  - No imports of non-WASM compliant libraries (`dart:html`, `dart:js`, etc.)
+  - Ready for future WASM compilation targets
+
+### Platform Support
+
+- ✅ **Native platforms** (Android, iOS, Linux, macOS, Windows): Full support with automatic HTTP interception
+- ✅ **Web platform**: Package imports successfully, core stubbing works, requires `joker_http` or `joker_dio` for HTTP interception
+- ✅ **WASM**: Fully compatible and ready for WASM compilation (no non-WASM compliant libraries)
+
+### Breaking Changes
+
+- `JokerResponse.jsonFile()` is now `JokerResponseFile.jsonFile()` (only on native platforms)
+- File-based operations will throw `UnsupportedError` on web platforms
+
 ## 0.2.0
 
 - Conditional imports for platform-specific implementations.

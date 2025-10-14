@@ -22,7 +22,7 @@ dependencies:
   http: any
 
 dev_dependencies:
-  joker_http: ^0.1.0  # Includes joker as dependency
+  joker_http: ^0.1.1+1  # Includes joker as dependency
 ```
 
 > **Note**: You don't need to add `joker` separately - `joker_http` includes it and re-exports everything!

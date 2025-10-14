@@ -145,7 +145,7 @@ Joker.stop();
 | `Joker.stubJson({...})` | Create JSON response stubs |
 | `Joker.stubJsonArray({...})` | Create JSON array response stubs |
 | `Joker.stubText({...})` | Create text response stubs |
-| `Joker.stubJsonFile({...})` | Create JSON stubs from file (async) |
+| `Joker.stubJsonFile({...})` | Create JSON stubs from file (async) - **Native only** |
 | `Joker.removeStub(stub)` | Remove specific stub |
 | `Joker.removeStubsByName(name)` | Remove stubs by name |
 | `Joker.clearStubs()` | Remove all stubs |
@@ -208,6 +208,8 @@ Joker.stubText(
 ```
 
 #### `stubJsonFile()` - Load JSON from File
+
+**Note:** Only available on native platforms (mobile, desktop, server). Not available on web due to `dart:io` restrictions.
 
 Creates stubs by loading JSON data from files (async):
 
