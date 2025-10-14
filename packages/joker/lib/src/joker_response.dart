@@ -1,8 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
-
-import 'expections/file_load_exception.dart';
 
 /// Response data that will be returned for a matched request
 class JokerResponse {
@@ -36,45 +33,6 @@ class JokerResponse {
       body: jsonEncode(json),
       delay: delay,
     );
-  }
-
-  /// Creates a successful response with JSON body loaded from a file
-  ///
-  /// Example:
-  /// ```dart
-  /// // Load from assets or test data
-  /// final response = await JokerResponse.jsonFile('test/fixtures/users.json');
-  ///
-  /// // With custom status and headers
-  /// final response = await JokerResponse.jsonFile(
-  ///   'assets/api/profile.json',
-  ///   statusCode: 201,
-  ///   headers: {'x-custom': 'header'},
-  ///   delay: Duration(milliseconds: 500),
-  /// );
-  /// ```
-  static Future<JokerResponse> jsonFile(
-    String filePath, {
-    int statusCode = 200,
-    Map<String, String> headers = const {},
-    Duration? delay,
-  }) async {
-    try {
-      final file = File(filePath);
-      final jsonString = await file.readAsString();
-      final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
-
-      return JokerResponse.json(
-        jsonData,
-        statusCode: statusCode,
-        headers: headers,
-        delay: delay,
-      );
-    } catch (e) {
-      throw JokerFileLoadException(
-        'Failed to load JSON file: $filePath. Error: $e',
-      );
-    }
   }
 
   /// Creates a successful response with text body

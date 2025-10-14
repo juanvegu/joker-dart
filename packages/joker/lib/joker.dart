@@ -41,3 +41,9 @@ library;
 export 'src/joker_base.dart';
 export 'src/joker_response.dart';
 export 'src/joker_stub.dart';
+
+// Conditionally export file operations only on platforms that support dart:io
+export 'src/joker_response_file_io.dart'
+    if (dart.library.js_interop) 'src/joker_response_file_stub.dart';
+export 'src/joker_stub_file_io.dart'
+    if (dart.library.js_interop) 'src/joker_stub_file_stub.dart';
