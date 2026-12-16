@@ -27,6 +27,12 @@ void main(List<String> arguments) {
 
 void check() {
   final errors = <String>[];
+
+  final versions = {for (final name in packages) name: versionOf(name)};
+  if (versions.values.toSet().length > 1) {
+    errors.add('All packages must have the same version: $versions.');
+  }
+
   for (final name in packages) {
     final version = versionOf(name);
     final tag = tagOf(name, version);
