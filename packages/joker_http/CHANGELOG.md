@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2
+## 0.2.2
 
 ### Fixed
 
@@ -9,6 +9,7 @@
 
 ### Changed
 
+- The version now matches `joker`. The three packages are released together with the same version.
 - Requires Dart 3.13 (Flutter 3.47) or later and `joker ^0.2.2`.
 - Documented what happens on each platform when no stub matches.
 

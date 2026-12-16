@@ -117,7 +117,7 @@ Once you've submitted your PR, a project maintainer will review it. Thank you fo
 The repository follows gitflow. `main` only receives `release/*` and `hotfix/*` branches.
 
 1. Create `release/x.y.z` from `develop`, or `hotfix/x.y.z` from `main`.
-2. Update the `version` and the `CHANGELOG.md` of every package that changed. Each version needs a `## x.y.z` section, and build suffixes such as `+1` are not supported.
+2. Set the same `version` in the three packages, even if some have no changes, and update their `CHANGELOG.md`. Each version needs a `## x.y.z` section, and build suffixes such as `+1` are not supported.
 3. Run `melos run release:check` and open a pull request to `main`.
 4. Once merged, the `Release` workflow tags every new version (`joker-vX.Y.Z`, `joker_http-vX.Y.Z`, `joker_dio-vX.Y.Z`), creates its GitHub release from the changelog and, if enabled, publishes it to pub.dev.
 5. Merge the same branch into `develop`.

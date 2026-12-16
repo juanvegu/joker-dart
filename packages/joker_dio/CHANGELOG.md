@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.2
 
 Stubbed responses are now processed by Dio exactly like the ones from the network.
 
@@ -16,6 +16,7 @@ Stubbed responses are now processed by Dio exactly like the ones from the networ
 
 ### Changed
 
+- The version now matches `joker`. The three packages are released together with the same version.
 - Requires Dart 3.13 (Flutter 3.47) or later and `joker ^0.2.2`.
 
 ## 0.1.1+1
