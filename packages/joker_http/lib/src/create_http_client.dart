@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+
 import 'joker_http_client.dart';
 
 /// Creates an HTTP client that works with Joker stubs.
@@ -6,8 +7,13 @@ import 'joker_http_client.dart';
 /// **This is the recommended and primary way to use joker_http.**
 ///
 /// The returned client will automatically check for Joker stubs when making
-/// requests. If a stub matches, it returns the stubbed response. Otherwise,
-/// it makes a real network request.
+/// requests. If a stub matches, it returns the stubbed response.
+///
+/// When Joker is active and no stub matches:
+/// - **Web**: the request goes to the network.
+/// - **Native**: if the client was created after `Joker.start()`, it throws a
+///   `JokerNoStubFoundException`, because `HttpOverrides` also intercepts the
+///   inner client. If it was created before, the request goes to the network.
 ///
 /// **Basic Usage** (Most Common):
 ///

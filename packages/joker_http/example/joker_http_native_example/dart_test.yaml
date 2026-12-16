@@ -1,0 +1,3 @@
+tags:
+  # Tests that call the real API. Skip them with: --exclude-tags network
+  network:
