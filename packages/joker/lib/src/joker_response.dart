@@ -1,21 +1,15 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'response_headers.dart';
+
 /// Response data that will be returned for a matched request
-class JokerResponse {
-  final int statusCode;
-  final Map<String, String> headers;
-  final dynamic body;
-  final Duration? delay;
-
-  /// Creates a response
-  const JokerResponse({
-    this.statusCode = 200,
-    this.headers = const {},
-    this.body,
-    this.delay,
-  });
-
+class const JokerResponse({
+  final int statusCode = 200,
+  final Map<String, String> headers = const {},
+  final dynamic body,
+  final Duration? delay,
+}) {
   /// Creates a successful response with JSON body
   factory JokerResponse.json(
     Map<String, dynamic> json, {
@@ -23,13 +17,9 @@ class JokerResponse {
     Map<String, String> headers = const {},
     Duration? delay,
   }) {
-    final jsonHeaders = {
-      'content-type': 'application/json; charset=utf-8',
-      ...headers,
-    };
     return JokerResponse(
       statusCode: statusCode,
-      headers: jsonHeaders,
+      headers: withDefaultContentType(jsonContentType, headers),
       body: jsonEncode(json),
       delay: delay,
     );
@@ -47,13 +37,9 @@ class JokerResponse {
     Map<String, String> headers = const {},
     Duration? delay,
   }) {
-    final textHeaders = {
-      'content-type': 'text/plain; charset=utf-8',
-      ...headers,
-    };
     return JokerResponse(
       statusCode: statusCode,
-      headers: textHeaders,
+      headers: withDefaultContentType('text/plain; charset=utf-8', headers),
       body: text,
       delay: delay,
     );

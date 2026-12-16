@@ -1,6 +1,6 @@
 # Joker 🃏
 
-![Joker Banner](https://raw.githubusercontent.com/juanvegu/joker_dart/main/assets/joker_banner.png)
+![Joker Banner](https://raw.githubusercontent.com/juanvegu/joker-dart/main/assets/joker_banner.png)
 
 [![Pub Version](https://img.shields.io/pub/v/joker)](https://pub.dev/packages/joker)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -100,9 +100,11 @@ group('User Profile Tests', () {
 Add to your `pubspec.yaml`:
 
 ```yaml
-dev_dependencies:
-  joker: ^0.2.0
+dependencies:
+  joker: ^0.2.2
 ```
+
+If you only use it in tests, add it to `dev_dependencies` instead.
 
 > **📱 Platform Support**: This package is designed for **native platforms** (mobile, desktop, server) where it provides automatic HTTP interception via `HttpOverrides`.
 >
@@ -453,6 +455,12 @@ For web or cross-platform applications, use the companion packages:
 - **[`joker_dio`](https://pub.dev/packages/joker_dio)** - For `package:dio` on all platforms including web
 
 These packages provide explicit client configuration that works across all platforms.
+
+### Good to know
+
+- While Joker is active, a request without a matching stub throws a `JokerNoStubFoundException`.
+- Start Joker before creating long-lived clients. A client created before `Joker.start()` is not intercepted.
+- After `Joker.stop()`, clients created while Joker was active use the network normally.
 
 ## License
 
