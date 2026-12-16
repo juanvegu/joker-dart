@@ -1,24 +1,27 @@
 name: Joker CI
 
+# Pushes to main run these checks from release.yaml
 on:
   push:
-    branches: [main, develop]
+    branches: [develop]
   pull_request:
     branches: [main, develop]
+  workflow_call:
 
 jobs:
   test:
     runs-on: ubuntu-latest
 
     permissions:
+      contents: read
       pull-requests: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5.0.0
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2.21.0
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
       - run: flutter --version
@@ -27,12 +30,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lcov
 
       - name: Install tools
-        run: |
-          dart pub global activate melos
-          dart pub global activate coverage
+        run: dart pub global activate melos
 
       - name: Bootstrap project
         run: melos bootstrap
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed packages/*/lib packages/*/test tool
 
       - name: Analyze code
         run: melos run analyze
@@ -122,7 +126,7 @@ jobs:
               LINES=$(echo "$PKG_SUMMARY" | grep "lines......:" | awk '{print $2, $3, $4, $5, $6}')
               SUMMARY_BODY+="| **$PKG_NAME** | \`$LINES\` |\n"
             else
-              SUMMARY_BODY+="| **$PKG_NAME** | `No tests found` |\n"
+              SUMMARY_BODY+="| **$PKG_NAME** | No tests found |\n"
             fi
           done
 
@@ -135,8 +139,9 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Post new coverage comment on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v8
+        # The token is read-only in pull requests from forks
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -149,5 +154,46 @@ jobs:
               body: output
             })
 
-      - name: Clean project
-        run: melos clean
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Run tests in Chrome
+        run: dart run melos run test:web
+      - name: Compile to JavaScript and WASM
+        run: |
+          mkdir -p build
+          dart compile js tool/web_probe.dart -o build/probe.js
+          dart compile wasm tool/web_probe.dart -o build/probe.wasm
+
+  examples:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart tool/examples.dart
+
+  # The oldest SDK allowed by the pubspecs
+  minimum-sdk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version: 3.47.0
+      - name: Get dependencies without the lockfile of the latest SDK
+        run: rm pubspec.lock && flutter pub get
+      - run: dart run melos run test:no-coverage

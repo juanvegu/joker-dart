@@ -40,8 +40,8 @@ Here’s a quick guide on how to get started.
 * Clone your fork to your local machine:
 
   ```bash
-  git clone https://github.com/juanvegu/joker_dart.git
-  cd joker_dart
+  git clone https://github.com/juanvegu/joker-dart.git
+  cd joker-dart
   ```
 
 ### 2. Set Up Your Environment
@@ -78,8 +78,10 @@ Here’s a quick guide on how to get started.
 * Before pushing, make sure all tests and analysis pass. You can run these checks across all packages using our Melos scripts:
 
   ```bash
-  melos analyze:all
-  melos test:all
+  melos run analyze
+  melos run test
+  melos run test:web
+  melos run test:examples
   ```
 
 ### 6. Commit Your Changes
@@ -104,11 +106,30 @@ Here’s a quick guide on how to get started.
 
 ### 8. Open a Pull Request
 
-* Go to the original `joker_dart` repository on GitHub and open a new Pull Request.
+* Go to the original `joker-dart` repository on GitHub and open a new Pull Request.
 * Set the target branch to **`develop`**.
 * Fill out the PR template with a clear description of your changes.
 
 Once you've submitted your PR, a project maintainer will review it. Thank you for your contribution!
+
+## Releases (maintainers)
+
+The repository follows gitflow. `main` only receives `release/*` and `hotfix/*` branches.
+
+1. Create `release/x.y.z` from `develop`, or `hotfix/x.y.z` from `main`.
+2. Update the `version` and the `CHANGELOG.md` of every package that changed. Each version needs a `## x.y.z` section, and build suffixes such as `+1` are not supported.
+3. Run `melos run release:check` and open a pull request to `main`.
+4. Once merged, the `Release` workflow tags every new version (`joker-vX.Y.Z`, `joker_http-vX.Y.Z`, `joker_dio-vX.Y.Z`), creates its GitHub release from the changelog and, if enabled, publishes it to pub.dev.
+5. Merge the same branch into `develop`.
+
+### Enabling automatic publishing
+
+Tags and releases work without any setup. Publishing to pub.dev needs all of this:
+
+1. On pub.dev, in the *Admin* tab of each package, enable publishing from GitHub Actions with the repository `juanvegu/joker-dart`, the tag pattern `<package>-v{{version}}` and the environment `pub.dev`.
+2. On GitHub, create the environment `pub.dev` with a required reviewer, so every publication needs an approval.
+3. On GitHub, create a fine-grained token limited to this repository with write access to *Contents*, and save it as the secret `RELEASE_TOKEN`.
+4. On GitHub, create the repository variable `PUB_PUBLISHING` with the value `true`.
 
 ## Styleguides
 
@@ -118,4 +139,4 @@ As mentioned, we use **Conventional Commits**. Please ensure your commit message
 
 ### Dart Style
 
-We follow the official [Dart Style Guide](https://dart.dev/guides/language/effective-dart/style). The `melos analyze:all` command will help enforce these rules.
+We follow the official [Dart Style Guide](https://dart.dev/guides/language/effective-dart/style). The `melos run analyze` command will help enforce these rules.
