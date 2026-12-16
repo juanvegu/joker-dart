@@ -1,24 +1,27 @@
 name: Joker CI
 
+# Pushes to main run these checks from release.yaml
 on:
   push:
-    branches: [main, develop]
+    branches: [develop]
   pull_request:
     branches: [main, develop]
+  workflow_call:
 
 jobs:
   test:
     runs-on: ubuntu-latest
 
     permissions:
+      contents: read
       pull-requests: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5.0.0
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2.21.0
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
       - run: flutter --version
@@ -27,12 +30,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lcov
 
       - name: Install tools
-        run: |
-          dart pub global activate melos
-          dart pub global activate coverage
+        run: dart pub global activate melos
 
       - name: Bootstrap project
         run: melos bootstrap
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed packages/*/lib packages/*/test tool
 
       - name: Analyze code
         run: melos run analyze
@@ -94,8 +98,17 @@ jobs:
 
       - name: Generate Simplified LCOV summary
         id: lcov_summary
+        env:
+          # In pull requests HEAD is a temporary merge commit
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          COMMIT_SHA=$(git rev-parse --short HEAD)
+          COMMIT_SHA=${HEAD_SHA:0:7}
+
+          # Prints "92.6% (412 of 445 lines)". The number of dots after "lines"
+          # changes between lcov versions.
+          lines_coverage() {
+            lcov --summary "$1" | sed -n 's/^ *lines\.*: *//p'
+          }
 
           SUMMARY_BODY="### 📊 Code Coverage for commit \`$COMMIT_SHA\`\n\n"
           SUMMARY_BODY+="| Package | Lines Coverage |\n"
@@ -118,15 +131,14 @@ jobs:
             lcov --extract "coverage/lcov_filtered.info" "packages/$PKG_NAME/*" --output "coverage/${PKG_NAME}_coverage.info" --ignore-errors empty,unused
             
             if [ -s "coverage/${PKG_NAME}_coverage.info" ]; then
-              PKG_SUMMARY=$(lcov --summary "coverage/${PKG_NAME}_coverage.info")
-              LINES=$(echo "$PKG_SUMMARY" | grep "lines......:" | awk '{print $2, $3, $4, $5, $6}')
-              SUMMARY_BODY+="| **$PKG_NAME** | \`$LINES\` |\n"
+              PKG_COVERAGE=$(lines_coverage "coverage/${PKG_NAME}_coverage.info")
+              SUMMARY_BODY+="| **$PKG_NAME** | \`$PKG_COVERAGE\` |\n"
             else
-              SUMMARY_BODY+="| **$PKG_NAME** | `No tests found` |\n"
+              SUMMARY_BODY+="| **$PKG_NAME** | No tests found |\n"
             fi
           done
 
-          OVERALL_LINES_COVERAGE=$(lcov --summary coverage/lcov_filtered.info | grep "lines......:" | awk '{print $2, $3, $4, $5, $6}')
+          OVERALL_LINES_COVERAGE=$(lines_coverage coverage/lcov_filtered.info)
           SUMMARY_BODY+="\n---\n"
           SUMMARY_BODY+="**Total Coverage:** \`$OVERALL_LINES_COVERAGE\`"
 
@@ -135,8 +147,9 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Post new coverage comment on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v8
+        # The token is read-only in pull requests from forks
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -149,5 +162,46 @@ jobs:
               body: output
             })
 
-      - name: Clean project
-        run: melos clean
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Run tests in Chrome
+        run: dart run melos run test:web
+      - name: Compile to JavaScript and WASM
+        run: |
+          mkdir -p build
+          dart compile js tool/web_probe.dart -o build/probe.js
+          dart compile wasm tool/web_probe.dart -o build/probe.wasm
+
+  examples:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart tool/examples.dart
+
+  # The oldest SDK allowed by the pubspecs
+  minimum-sdk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version: 3.47.0
+      - name: Get dependencies without the lockfile of the latest SDK
+        run: rm pubspec.lock && flutter pub get
+      - run: dart run melos run test:no-coverage

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:joker/joker.dart';
 
@@ -13,6 +13,10 @@ import 'package:joker/joker.dart';
 /// This client wraps an inner HTTP client and checks for Joker stubs before
 /// making real network requests. If a stub matches, it returns the stubbed
 /// response. Otherwise, it forwards the request to the inner client.
+///
+/// On native platforms, an inner client created while Joker is active is also
+/// intercepted by `HttpOverrides`, so requests without a stub throw a
+/// [JokerNoStubFoundException] instead of reaching the network.
 class JokerHttpClient extends http.BaseClient {
   final http.Client _inner;
 
@@ -72,11 +76,15 @@ class JokerHttpClient extends http.BaseClient {
     }
 
     // Convert JokerResponse to http.StreamedResponse
-    final bodyBytes = utf8.encode(jokerResponse.body);
+    final bodyBytes = jokerResponse.bytes;
     return http.StreamedResponse(
       Stream.value(bodyBytes),
       jokerResponse.statusCode,
-      headers: jokerResponse.headers,
+      // package:http exposes header names in lowercase
+      headers: {
+        for (final MapEntry(:key, :value) in jokerResponse.headers.entries)
+          key.toLowerCase(): value,
+      },
       request: request,
       contentLength: bodyBytes.length,
     );

@@ -1,8 +1,10 @@
 import 'dart:convert';
+
 import 'joker_request.dart';
 import 'joker_response.dart';
 import 'joker_stub.dart';
 import 'matchers/url_matcher.dart';
+import 'response_headers.dart';
 
 // Conditional imports for platform-specific implementations
 import 'joker_platform_stub.dart'
@@ -44,58 +46,17 @@ class Joker {
     JokerPlatform.stop();
   }
 
-  /// Creates an HTTP client that works with Joker stubs.
-  ///
-  /// **For web platform only** - On native platforms (mobile, desktop, server),
-  /// you can use the standard `http.Client()` directly as Joker uses HttpOverrides
-  /// to intercept all requests automatically.
-  ///
-  /// On web, use this factory method to create clients that will respect Joker stubs:
-  ///
-  /// ```dart
-  /// // In your service/repository layer with dependency injection
-  /// class ApiService {
-  ///   final http.Client client;
-  ///
-  ///   ApiService(this.client);
-  ///
-  ///   Future<User> getUser(int id) async {
-  ///     final response = await client.get(
-  ///       Uri.parse('https://api.example.com/users/$id'),
-  ///     );
-  ///     return User.fromJson(jsonDecode(response.body));
-  ///   }
-  /// }
-  ///
-  /// // In main.dart or dependency injection setup
-  /// void main() {
-  ///   if (kDebugMode) {
-  ///     Joker.start();
-  ///     // Add your stubs here
-  ///   }
-  ///
-  ///   // Inject the client
-  ///   final httpClient = Joker.createHttpClient();
-  ///   final apiService = ApiService(httpClient);
-  ///
-  ///   runApp(MyApp(apiService: apiService));
-  /// }
-  /// ```
-  ///
-  /// This method requires the `joker_http` package to be installed.
-  /// Add it to your `pubspec.yaml`:
-  /// ```yaml
-  /// dependencies:
-  ///   joker_http: ^0.0.1
-  /// ```
+  /// Always throws. Use `createHttpClient()` from the `joker_http` package.
+  @Deprecated(
+    'Use createHttpClient() from package:joker_http instead. '
+    'This method always throws and will be removed in 1.0.0.',
+  )
   static dynamic createHttpClient() {
     throw UnimplementedError(
       'createHttpClient() requires the joker_http package.\n'
-      'Add it to your pubspec.yaml:\n'
-      'dependencies:\n'
-      '  joker_http: ^0.0.1\n\n'
-      'Then use: import \'package:joker_http/joker_http.dart\' as joker_http;\n'
-      'And call: joker_http.createHttpClient()',
+      'Run: dart pub add joker_http\n'
+      'Then use: import \'package:joker_http/joker_http.dart\';\n'
+      'And call: createHttpClient()',
     );
   }
 
@@ -195,13 +156,9 @@ class Joker {
     String? name,
     bool removeAfterUse = false,
   }) {
-    final jsonHeaders = {
-      'content-type': 'application/json; charset=utf-8',
-      ...headers,
-    };
     final response = JokerResponse(
       statusCode: statusCode,
-      headers: jsonHeaders,
+      headers: withDefaultContentType(jsonContentType, headers),
       body: jsonEncode(data),
       delay: delay,
     );
@@ -350,12 +307,7 @@ class Joker {
 }
 
 /// Internal implementation of JokerRequest for matching
-class _JokerRequestImpl implements JokerRequest {
-  @override
-  final String method;
-
-  @override
-  final Uri uri;
-
-  _JokerRequestImpl({required this.method, required this.uri});
-}
+class _JokerRequestImpl({
+  @override required final String method,
+  @override required final Uri uri,
+}) implements JokerRequest;

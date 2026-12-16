@@ -1,0 +1,21 @@
+name: Publish joker
+
+# The tags are created by release.yaml. pub.dev only accepts publications
+# started by a tag that matches 'joker-v{{version}}'.
+on:
+  push:
+    tags:
+      - 'joker-v[0-9]+.[0-9]+.[0-9]+'
+      - 'joker-v[0-9]+.[0-9]+.[0-9]+-*'
+
+jobs:
+  publish:
+    if: vars.PUB_PUBLISHING == 'true'
+    permissions:
+      contents: read
+      id-token: write # Authenticates with pub.dev
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      environment: pub.dev
+      working-directory: packages/joker
+      use-flutter: false

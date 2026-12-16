@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'dart:async';
 import 'dart:typed_data';
+
 import 'package:test/test.dart';
 import 'package:joker/joker.dart';
 
@@ -306,8 +307,8 @@ void main() {
 
       final client = HttpClient();
 
-      // Test redirect status codes (3xx)
-      final redirectCodes = [300, 301, 302, 303, 304, 307, 308];
+      // Same status codes that dart:io follows
+      final redirectCodes = [301, 302, 303, 307, 308];
       for (final code in redirectCodes) {
         Joker.clearStubs();
         Joker.stubText(
@@ -330,7 +331,7 @@ void main() {
       }
 
       // Test non-redirect status codes
-      final nonRedirectCodes = [200, 201, 400, 404, 500];
+      final nonRedirectCodes = [200, 201, 300, 304, 400, 404, 500];
       for (final code in nonRedirectCodes) {
         Joker.clearStubs();
         Joker.stubText(

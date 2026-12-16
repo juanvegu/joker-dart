@@ -1,11 +1,8 @@
 /// Exception thrown when no stub is found for a request
-class JokerNoStubFoundException implements Exception {
-  /// Creates a no stub found exception
-  const JokerNoStubFoundException(this.message);
-
+class const JokerNoStubFoundException(
   /// The error message
-  final String message;
-
+  final String message,
+) implements Exception {
   @override
   String toString() => 'JokerNoStubFoundException: $message';
 }

@@ -1,4 +1,4 @@
-import 'package:joker/joker.dart';
+import 'package:joker_dio/joker_dio.dart';
 
 /// Configuration class for setting up Pokemon API stubs using Joker.
 ///
@@ -243,14 +243,10 @@ class PokemonStubConfig {
         },
       ],
       'sprites': {
-        'front_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png',
-        'back_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png',
-        'front_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png',
-        'back_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/25.png',
+        'front_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png',
+        'back_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png',
+        'front_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png',
+        'back_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/25.png',
       },
       'stats': [
         {
@@ -314,14 +310,10 @@ class PokemonStubConfig {
         },
       ],
       'sprites': {
-        'front_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png',
-        'back_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/4.png',
-        'front_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/4.png',
-        'back_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/4.png',
+        'front_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png',
+        'back_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/4.png',
+        'front_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/4.png',
+        'back_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/4.png',
       },
       'stats': [
         {
@@ -395,14 +387,10 @@ class PokemonStubConfig {
         },
       ],
       'sprites': {
-        'front_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png',
-        'back_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/1.png',
-        'front_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/1.png',
-        'back_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/1.png',
+        'front_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png',
+        'back_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/1.png',
+        'front_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/1.png',
+        'back_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/1.png',
       },
       'stats': [
         {
@@ -469,14 +457,10 @@ class PokemonStubConfig {
         },
       ],
       'sprites': {
-        'front_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png',
-        'back_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/7.png',
-        'front_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/7.png',
-        'back_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/7.png',
+        'front_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png',
+        'back_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/7.png',
+        'front_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/7.png',
+        'back_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/7.png',
       },
       'stats': [
         {
@@ -543,14 +527,10 @@ class PokemonStubConfig {
         },
       ],
       'sprites': {
-        'front_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/150.png',
-        'back_default':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/150.png',
-        'front_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/150.png',
-        'back_shiny':
-            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/150.png',
+        'front_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/150.png',
+        'back_default': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/150.png',
+        'front_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/150.png',
+        'back_shiny': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/shiny/150.png',
       },
       'stats': [
         {

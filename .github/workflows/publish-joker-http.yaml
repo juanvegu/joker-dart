@@ -1,0 +1,31 @@
+name: Publish joker_http
+
+# The tags are created by release.yaml. pub.dev only accepts publications
+# started by a tag that matches 'joker_http-v{{version}}'.
+on:
+  push:
+    tags:
+      - 'joker_http-v[0-9]+.[0-9]+.[0-9]+'
+      - 'joker_http-v[0-9]+.[0-9]+.[0-9]+-*'
+
+jobs:
+  wait-for-joker:
+    if: vars.PUB_PUBLISHING == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: tool/wait_for_joker.sh
+
+  publish:
+    needs: wait-for-joker
+    permissions:
+      contents: read
+      id-token: write # Authenticates with pub.dev
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      environment: pub.dev
+      working-directory: packages/joker_http
+      use-flutter: false

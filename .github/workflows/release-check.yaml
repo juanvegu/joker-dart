@@ -1,0 +1,45 @@
+name: Release check
+
+# With gitflow, main only receives release/* and hotfix/* branches
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source branch
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          case "$BRANCH" in
+            release/*|hotfix/*) ;;
+            *)
+              echo "::error::Pull requests to main must come from release/* or hotfix/*, not $BRANCH"
+              exit 1
+              ;;
+          esac
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0 # The check compares with the release tags
+
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+
+      - name: Check versions and changelogs
+        run: dart tool/release.dart check
+
+      - name: Check that the packages can be published
+        run: |
+          dart pub get
+          for package in joker joker_http joker_dio; do
+            echo "::group::$package"
+            dart pub publish --dry-run --directory="packages/$package"
+            echo "::endgroup::"
+          done

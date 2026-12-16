@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:joker/joker.dart';
 import 'package:joker_dio/joker_dio.dart';
 import 'package:joker_dio_native_example/models/pokemon_list.dart';
+
 import '../models/pokemon.dart';
 import '../config/pokemon_stubs.dart';
 

@@ -21,36 +21,44 @@ void main() {
 
   group('JsonPlaceholderService Tests', () {
     group('Real API Tests', () {
-      test('should fetch posts from real API when Joker is disabled', () async {
-        // Arrange
-        Joker.stop();
+      test(
+        'should fetch posts from real API when Joker is disabled',
+        tags: 'network',
+        () async {
+          // Arrange
+          Joker.stop();
 
-        // Act
-        final posts = await apiService.getPosts();
+          // Act
+          final posts = await apiService.getPosts();
 
-        // Assert
-        expect(posts, isNotEmpty);
-        expect(posts.first, isA<Post>());
-        expect(posts.first.id, isA<int>());
-        expect(posts.first.title, isA<String>());
-        expect(posts.first.body, isA<String>());
-        expect(posts.first.userId, isA<int>());
-      });
+          // Assert
+          expect(posts, isNotEmpty);
+          expect(posts.first, isA<Post>());
+          expect(posts.first.id, isA<int>());
+          expect(posts.first.title, isA<String>());
+          expect(posts.first.body, isA<String>());
+          expect(posts.first.userId, isA<int>());
+        },
+      );
 
-      test('should fetch users from real API when Joker is disabled', () async {
-        // Arrange
-        Joker.stop();
+      test(
+        'should fetch users from real API when Joker is disabled',
+        tags: 'network',
+        () async {
+          // Arrange
+          Joker.stop();
 
-        // Act
-        final users = await apiService.getUsers();
+          // Act
+          final users = await apiService.getUsers();
 
-        // Assert
-        expect(users, isNotEmpty);
-        expect(users.first, isA<User>());
-        expect(users.first.id, isA<int>());
-        expect(users.first.name, isA<String>());
-        expect(users.first.email, isA<String>());
-      });
+          // Assert
+          expect(users, isNotEmpty);
+          expect(users.first, isA<User>());
+          expect(users.first.id, isA<int>());
+          expect(users.first.name, isA<String>());
+          expect(users.first.email, isA<String>());
+        },
+      );
     });
 
     group('Joker Mock Tests', () {
@@ -131,7 +139,7 @@ void main() {
         );
 
         // Act & Assert
-        expect(() async => await apiService.getPosts(), throwsException);
+        await expectLater(apiService.getPosts(), throwsException);
       });
 
       test('should simulate network delay with Joker', () async {
@@ -166,6 +174,7 @@ void main() {
     group('Joker vs Real API Comparison', () {
       test(
         'should return consistent data structure between real and mock APIs',
+        tags: 'network',
         () async {
           // Test con datos reales
           Joker.stop();

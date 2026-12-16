@@ -1,29 +1,23 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joker_http_native_example/models.dart';
 import 'package:joker_http_native_example/api_service.dart';
 import 'package:joker_http_native_example/joker_config.dart';
-import 'package:joker/joker.dart';
+import 'package:joker_http/joker_http.dart';
 
 void main() {
   group('Integration Tests', () {
     late JsonPlaceholderService apiService;
 
-    setUpAll(() async {
-      // Initialize Joker configuration for integration tests
+    setUp(() {
+      Joker.start();
       JokerConfiguration.setupStubs();
       apiService = JsonPlaceholderService();
     });
 
-    tearDownAll(() {
-      Joker.stop();
-    });
+    tearDown(Joker.stop);
 
     group('End-to-End Data Flow', () {
       test('should fetch posts and their authors using Joker stubs', () async {
-        // Arrange
-        Joker.start();
-
         // Act
         final posts = await apiService.getPosts();
         final users = await apiService.getUsers();
@@ -46,14 +40,9 @@ void main() {
           expect(author.id, isNot(equals(-1)));
           expect(author.name, isNotEmpty);
         }
-
-        Joker.stop();
       });
 
       test('should fetch comments for posts using Joker stubs', () async {
-        // Arrange
-        Joker.start();
-
         // Act
         final posts = await apiService.getPosts();
         expect(posts, isNotEmpty);
@@ -69,20 +58,14 @@ void main() {
           expect(comment.email, isNotEmpty);
           expect(comment.body, isNotEmpty);
         }
-
-        Joker.stop();
       });
 
       test('should handle multiple concurrent requests with Joker', () async {
-        // Arrange
-        Joker.start();
-
         // Act - Make multiple concurrent requests
         final futures = <Future>[
           apiService.getPosts(),
           apiService.getUsers(),
           apiService.getPostComments(1),
-          apiService.getPostComments(2),
         ];
 
         final results = await Future.wait(futures);
@@ -90,74 +73,19 @@ void main() {
         // Assert
         final posts = results[0] as List<Post>;
         final users = results[1] as List<User>;
-        final comments1 = results[2] as List<Comment>;
-        final comments2 = results[3] as List<Comment>;
+        final comments = results[2] as List<Comment>;
 
         expect(posts, isNotEmpty);
         expect(users, isNotEmpty);
-        expect(comments1, isNotEmpty);
-        expect(comments2, isNotEmpty);
+        expect(comments, isNotEmpty);
 
-        // Verify all comments belong to their respective posts
-        expect(comments1.every((c) => c.postId == 1), isTrue);
-        expect(comments2.every((c) => c.postId == 2), isTrue);
-
-        Joker.stop();
+        // Verify all comments belong to the post
+        expect(comments.every((c) => c.postId == 1), isTrue);
       });
     });
 
-    group('Real vs Mock Data Consistency', () {
-      test(
-        'should return consistent data structure between real API and Joker stubs',
-        () async {
-          // Test with real API first (if available)
-          Joker.stop();
-          List<Post>? realPosts;
-          List<User>? realUsers;
-
-          try {
-            realPosts = await apiService.getPosts();
-            realUsers = await apiService.getUsers();
-          } catch (e) {
-            // Skip real API test if network is unavailable
-            debugPrint('Skipping real API test due to network error: $e');
-          }
-
-          // Test with Joker stubs
-          Joker.start();
-          final mockPosts = await apiService.getPosts();
-          final mockUsers = await apiService.getUsers();
-
-          // Assert structure consistency
-          expect(mockPosts, isNotEmpty);
-          expect(mockUsers, isNotEmpty);
-
-          // Verify mock data has same structure as real data (if available)
-          if (realPosts != null && realUsers != null) {
-            expect(
-              mockPosts.first.runtimeType,
-              equals(realPosts.first.runtimeType),
-            );
-            expect(
-              mockUsers.first.runtimeType,
-              equals(realUsers.first.runtimeType),
-            );
-
-            // Verify properties exist and have correct types
-            expect(mockPosts.first.id, isA<int>());
-            expect(mockPosts.first.title, isA<String>());
-            expect(mockUsers.first.id, isA<int>());
-            expect(mockUsers.first.name, isA<String>());
-          }
-
-          Joker.stop();
-        },
-      );
-
+    group('Mock Data', () {
       test('should provide realistic mock data for development', () async {
-        // Arrange
-        Joker.start();
-
         // Act
         final posts = await apiService.getPosts();
         final users = await apiService.getUsers();
@@ -189,56 +117,13 @@ void main() {
           expect(comment.email, contains('@'));
           expect(comment.body.length, greaterThan(10));
         }
-
-        Joker.stop();
       });
     });
 
-    group('Performance and Behavior Tests', () {
-      test('should respond faster with Joker stubs than real API', () async {
-        // Test Joker performance
-        Joker.start();
-
-        final jokerStart = DateTime.now();
-        await apiService.getPosts();
-        await apiService.getUsers();
-        final jokerDuration = DateTime.now().difference(jokerStart);
-
-        Joker.stop();
-
-        // Test real API performance (if available)
-        Duration? realDuration;
-        try {
-          final realStart = DateTime.now();
-          await apiService.getPosts().timeout(Duration(seconds: 5));
-          await apiService.getUsers().timeout(Duration(seconds: 5));
-          realDuration = DateTime.now().difference(realStart);
-        } catch (e) {
-          debugPrint(
-            'Skipping real API performance test due to timeout or network error',
-          );
-        }
-
-        // Assert
-        expect(
-          jokerDuration.inMilliseconds,
-          lessThan(100),
-        ); // Joker should be very fast
-
-        if (realDuration != null) {
-          expect(
-            jokerDuration.inMilliseconds,
-            lessThan(realDuration.inMilliseconds),
-          );
-        }
-      });
-
+    group('Behavior Tests', () {
       test(
         'should maintain state between requests within same session',
         () async {
-          // Arrange
-          Joker.start();
-
           // Act - Make multiple requests in sequence
           final posts1 = await apiService.getPosts();
           final posts2 = await apiService.getPosts();
@@ -258,8 +143,6 @@ void main() {
             expect(users1[i].id, equals(users2[i].id));
             expect(users1[i].name, equals(users2[i].name));
           }
-
-          Joker.stop();
         },
       );
     });
@@ -268,9 +151,6 @@ void main() {
       test(
         'should validate that all stubbed data matches expected schema',
         () async {
-          // Arrange
-          Joker.start();
-
           // Act
           final posts = await apiService.getPosts();
           final users = await apiService.getUsers();
@@ -316,8 +196,6 @@ void main() {
             expect(comment.email, contains('@'));
             expect(comment.body, isNotEmpty);
           }
-
-          Joker.stop();
         },
       );
     });

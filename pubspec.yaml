@@ -1,13 +1,13 @@
 name: joker_workspace
 publish_to: none
-homepage: https://github.com/juanvegu/joker_dart
-repository: https://github.com/juanvegu/joker_dart
+homepage: https://github.com/juanvegu/joker-dart
+repository: https://github.com/juanvegu/joker-dart
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.0
 
 dev_dependencies:
-  melos: ^7.1.1
+  melos: ^8.11.0
 
 workspace:
   - packages/joker
@@ -17,25 +17,32 @@ workspace:
 melos:
   scripts:
     analyze:
-      run: melos exec -- flutter analyze
+      exec: flutter analyze
       description: Analyze all packages in the workspace
-      packageFilters:
-        ignore:
-          - "*example*"
 
     test:
-      run: melos exec --concurrency=5 --fail-fast -- "flutter test --coverage"
+      exec: flutter test --coverage
       description: Run tests for all packages in the workspace
-      packageFilters:
-        ignore:
-          - "*example*"
 
-    tests:no-coverage:
-      run: melos exec --concurrency=5 --fail-fast -- "flutter test"
+    test:no-coverage:
+      exec: flutter test
       description: Run tests for all packages in the workspace without coverage
+
+    test:web:
+      exec: dart test -p chrome
+      description: Run the tests of the companion packages in Chrome
       packageFilters:
-        ignore:
-          - "*example*"
+        scope:
+          - joker_http
+          - joker_dio
+
+    test:examples:
+      run: dart tool/examples.dart
+      description: Analyze and test the example apps
+
+    release:check:
+      run: dart tool/release.dart check
+      description: Check that the packages are ready to be released
 
   command:
     version:

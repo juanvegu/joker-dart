@@ -1,5 +1,6 @@
 // Native implementation using HttpOverrides
 import 'dart:io';
+
 import 'http_client/http_overrides.dart';
 import 'joker_request.dart';
 import 'joker_stub.dart';
@@ -21,16 +22,18 @@ class JokerPlatform {
     if (_isActive) return;
 
     _previousOverrides = HttpOverrides.current;
-    HttpOverrides.global = JokerHttpOverrides();
+    HttpOverrides.global = JokerHttpOverrides(_previousOverrides);
     _isActive = true;
   }
 
   /// Stops intercepting HTTP requests and clears all stubs
   static void stop() {
+    // Stubs can be registered before starting, so always clear them.
+    _stubs.clear();
     if (!_isActive) return;
 
     HttpOverrides.global = _previousOverrides;
-    _stubs.clear();
+    _previousOverrides = null;
     _isActive = false;
   }
 
@@ -78,11 +81,8 @@ class JokerPlatform {
 }
 
 /// Adapter to convert HttpClientRequest to JokerRequest
-class _HttpClientRequestAdapter implements JokerRequest {
-  final HttpClientRequest _request;
-
-  _HttpClientRequestAdapter(this._request);
-
+class _HttpClientRequestAdapter(final HttpClientRequest _request)
+    implements JokerRequest {
   @override
   String get method => _request.method;
 

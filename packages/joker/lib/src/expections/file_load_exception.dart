@@ -1,11 +1,8 @@
 /// Exception thrown when a file-based response cannot be loaded
-class JokerFileLoadException implements Exception {
-  /// Creates a file load exception
-  const JokerFileLoadException(this.message);
-
+class const JokerFileLoadException(
   /// The error message
-  final String message;
-
+  final String message,
+) implements Exception {
   @override
   String toString() => 'JokerFileLoadException: $message';
 }
