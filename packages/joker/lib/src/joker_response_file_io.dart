@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'expections/file_load_exception.dart';
 import 'joker_response.dart';
+import 'response_headers.dart';
 
 /// Extension methods for JokerResponse that require dart:io
 ///
@@ -10,6 +11,8 @@ import 'joker_response.dart';
 /// where dart:io is supported.
 extension JokerResponseFile on JokerResponse {
   /// Creates a successful response with JSON body loaded from a file
+  ///
+  /// The root of the file can be a JSON object or a JSON array.
   ///
   /// **Note:** This method is only available on native platforms (mobile, desktop, server).
   /// It will not work on web platforms as they don't support dart:io.
@@ -36,12 +39,15 @@ extension JokerResponseFile on JokerResponse {
     try {
       final file = File(filePath);
       final jsonString = await file.readAsString();
-      final jsonData = jsonDecode(jsonString) as Map<String, dynamic>;
+      final jsonData = jsonDecode(jsonString);
+      if (jsonData is! Map<String, dynamic> && jsonData is! List) {
+        throw const FormatException('Expected a JSON object or array');
+      }
 
-      return JokerResponse.json(
-        jsonData,
+      return JokerResponse(
         statusCode: statusCode,
-        headers: headers,
+        headers: withDefaultContentType(jsonContentType, headers),
+        body: jsonEncode(jsonData),
         delay: delay,
       );
     } catch (e) {

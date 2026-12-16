@@ -38,9 +38,14 @@
 
 library;
 
+export 'src/expections/file_load_exception.dart';
+export 'src/expections/no_stub_found_exception.dart';
 export 'src/joker_base.dart';
+export 'src/joker_request.dart';
 export 'src/joker_response.dart';
 export 'src/joker_stub.dart';
+export 'src/matchers/joker_matcher.dart';
+export 'src/matchers/url_matcher.dart';
 
 // Conditionally export file operations only on platforms that support dart:io
 export 'src/joker_response_file_io.dart'

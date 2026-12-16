@@ -79,12 +79,7 @@ class JokerPlatform {
 }
 
 /// Adapter for web requests
-class _WebRequestAdapter implements JokerRequest {
-  @override
-  final String method;
-
-  @override
-  final Uri uri;
-
-  _WebRequestAdapter({required this.method, required this.uri});
-}
+class _WebRequestAdapter({
+  @override required final String method,
+  @override required final Uri uri,
+}) implements JokerRequest;

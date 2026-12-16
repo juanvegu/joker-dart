@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
 import '../expections/no_stub_found_exception.dart';
 import '../joker_request.dart';
 import '../joker_platform_native.dart';
@@ -9,13 +12,34 @@ import 'http_headers.dart';
 class JokerHttpClientRequest implements HttpClientRequest {
   final String _method;
   final Uri _uri;
-  final Map<String, List<String>> _headers = {};
   final List<int> _body = [];
+  final Completer<HttpClientResponse> _response = .new();
+  bool _sent = false;
 
-  JokerHttpClientRequest(this._method, this._uri);
+  JokerHttpClientRequest(this._method, this._uri) {
+    // `done` fails together with `close()`. Not listening to it is fine.
+    _response.future.ignore();
+  }
 
   @override
-  Future<HttpClientResponse> close() async {
+  Future<HttpClientResponse> close() {
+    if (!_sent && !_response.isCompleted) {
+      _sent = true;
+      _send().then(
+        (response) {
+          if (!_response.isCompleted) _response.complete(response);
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!_response.isCompleted) {
+            _response.completeError(error, stackTrace);
+          }
+        },
+      );
+    }
+    return _response.future;
+  }
+
+  Future<HttpClientResponse> _send() async {
     // Use this request for matching since it implements HttpClientRequest
     final stub = JokerPlatform.findStub(this);
 
@@ -36,9 +60,25 @@ class JokerHttpClientRequest implements HttpClientRequest {
   }
 
   @override
+  Future<HttpClientResponse> get done => _response.future;
+
+  @override
+  void abort([Object? exception, StackTrace? stackTrace]) {
+    if (_response.isCompleted) return;
+    _response.completeError(
+      exception ?? const HttpException('Request has been aborted'),
+      stackTrace,
+    );
+  }
+
+  @override
   void add(List<int> data) {
     _body.addAll(data);
   }
+
+  @override
+  void addError(Object error, [StackTrace? stackTrace]) =>
+      abort(error, stackTrace);
 
   @override
   Future addStream(Stream<List<int>> stream) async {
@@ -48,9 +88,6 @@ class JokerHttpClientRequest implements HttpClientRequest {
   }
 
   @override
-  Future<HttpClientResponse> get done => close();
-
-  @override
   Future flush() async {
     // Nothing to flush in test mode
   }
@@ -58,7 +95,7 @@ class JokerHttpClientRequest implements HttpClientRequest {
   @override
   void write(Object? object) {
     if (object != null) {
-      add(object.toString().codeUnits);
+      add(encoding.encode(object.toString()));
     }
   }
 
@@ -69,7 +106,7 @@ class JokerHttpClientRequest implements HttpClientRequest {
 
   @override
   void writeCharCode(int charCode) {
-    add([charCode]);
+    write(String.fromCharCode(charCode));
   }
 
   @override
@@ -86,24 +123,46 @@ class JokerHttpClientRequest implements HttpClientRequest {
   Uri get uri => _uri;
 
   @override
-  HttpHeaders get headers => JokerHttpHeaders(_headers);
+  final HttpHeaders headers = JokerHttpHeaders();
+
+  @override
+  final List<Cookie> cookies = [];
+
+  @override
+  Encoding encoding = utf8;
+
+  @override
+  bool persistentConnection = true;
+
+  @override
+  bool followRedirects = true;
+
+  @override
+  int maxRedirects = 5;
+
+  @override
+  bool bufferOutput = true;
+
+  @override
+  int get contentLength => headers.contentLength;
+
+  @override
+  set contentLength(int length) => headers.contentLength = length;
+
+  @override
+  HttpConnectionInfo? get connectionInfo => null;
 
   /// Get the request body as bytes (used by matchers)
   Uint8List get bodyBytes => Uint8List.fromList(_body);
 
-  // Use noSuchMethod for all other unimplemented methods
+  // Keeps Joker compiling if a future SDK adds members to HttpClientRequest.
   @override
-  dynamic noSuchMethod(Invocation invocation) {
-    return null; // Most getters/setters can return null/do nothing in test mode
-  }
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 /// Adapter to convert HttpClientRequest to JokerRequest
-class _JokerHttpClientRequestAdapter implements JokerRequest {
-  final HttpClientRequest _request;
-
-  _JokerHttpClientRequestAdapter(this._request);
-
+class _JokerHttpClientRequestAdapter(final HttpClientRequest _request)
+    implements JokerRequest {
   @override
   String get method => _request.method;
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+
+- Stubs with binary bodies or without a body no longer throw.
+- Header names are exposed in lowercase, as `package:http` does, so `response.headers['location']` finds a stubbed `Location`.
+
+### Changed
+
+- Requires Dart 3.13 (Flutter 3.47) or later and `joker ^0.2.2`.
+- Documented what happens on each platform when no stub matches.
+
 ## 0.1.1+1
 
 ### 🌐 Web and WASM Compatibility

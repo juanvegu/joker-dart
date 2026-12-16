@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.2
+
+Stubbed requests now behave like the ones made by the real `dart:io` client.
+
+### Fixed
+
+- `Image.network` and other code that reads `compressionState` no longer fail.
+- `badCertificateCallback`, `findProxy`, credentials and the other `HttpClient` settings no longer throw.
+- Clients created while Joker is active, such as a singleton `Dio`, reach the network again after `Joker.stop()`.
+- Responses support the whole `Stream` API (`toList()`, `drain()`, `map()`...) and `cookies`.
+- `request.done` no longer sends the request or consumes one-time stubs.
+- `HttpClient.get()` and the other host-based methods keep the query of the path.
+- Typed headers such as `contentType` and `contentLength` can be read and written.
+- `isRedirect` is only true for 301, 302, 303, 307 and 308, as in `dart:io`.
+- `Joker.stubJsonFile()` accepts files with a JSON array.
+- `Joker.stop()` clears the stubs registered before `Joker.start()`.
+- Stub paths with accents or spaces and hosts with uppercase letters now match.
+- A `Content-Type` header replaces the default one in any casing.
+
+### Added
+
+- `JokerRequest`, `JokerMatcher`, `UrlMatcher`, `JokerNoStubFoundException` and `JokerFileLoadException` are exported.
+
+### Changed
+
+- Requires Dart 3.13 (Flutter 3.47) or later.
+- `Joker.createHttpClient()`, which always throws, is deprecated. Use `createHttpClient()` from `joker_http`.
+
 ## 0.2.1+1
 
 ### 🌐 Web and WASM Compatibility Improvements

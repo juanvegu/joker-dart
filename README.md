@@ -1,8 +1,8 @@
 # Joker 🃏
 
-![Joker Banner](https://raw.githubusercontent.com/juanvegu/joker_dart/main/assets/joker_banner.png)
+![Joker Banner](https://raw.githubusercontent.com/juanvegu/joker-dart/main/assets/joker_banner.png)
 
-[![ci](https://github.com/juanvegu/joker_dart/actions/workflows/ci.yaml/badge.svg)](https://github.com/juanvegu/joker_dart/actions/workflows/ci.yaml)
+[![ci](https://github.com/juanvegu/joker-dart/actions/workflows/ci.yaml/badge.svg?branch=develop)](https://github.com/juanvegu/joker-dart/actions/workflows/ci.yaml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 **Develop faster, test smarter.** HTTP mocking that empowers both independent frontend development and reliable testing.
@@ -174,8 +174,11 @@ melos bootstrap
 # Run all tests
 melos run test
 
-# Run tests for specific package
-melos run test --scope="joker"
+# Run the tests of the companion packages in Chrome
+melos run test:web
+
+# Analyze and test the example apps
+melos run test:examples
 ```
 
 ## Contributing
@@ -183,7 +186,7 @@ melos run test --scope="joker"
 We welcome contributions! Please:
 
 1. Read our [contributing guide](CONTRIBUTING.md)
-2. Check existing [issues](https://github.com/juanvegu/joker_dart/issues)
+2. Check existing [issues](https://github.com/juanvegu/joker-dart/issues)
 3. Open an issue before major changes
 4. Follow our coding standards
 

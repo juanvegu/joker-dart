@@ -20,9 +20,7 @@ On native platforms (mobile, desktop, server), Joker uses `HttpOverrides` to aut
 ```yaml
 dependencies:
   http: any
-
-dev_dependencies:
-  joker_http: ^0.1.1+1  # Includes joker as dependency
+  joker_http: ^0.1.2  # Includes joker as dependency
 ```
 
 > **Note**: You don't need to add `joker` separately - `joker_http` includes it and re-exports everything!
@@ -156,4 +154,12 @@ void main() {
 - **Native** (mobile, desktop, server): `createHttpClient()` is optional since HttpOverrides works automatically, but using it provides consistency
 - **Web**: `createHttpClient()` is required because HttpOverrides doesn't exist in browsers
 
-For more examples and documentation, see the [main Joker README](https://github.com/juanvegu/joker_dart).
+### Requests without a stub
+
+| Platform | Client created | Result |
+|----------|----------------|--------|
+| Web | At any time | Real request |
+| Native | Before `Joker.start()` | Real request |
+| Native | After `Joker.start()` | Throws `JokerNoStubFoundException` |
+
+For more examples and documentation, see the [main Joker README](https://github.com/juanvegu/joker-dart).

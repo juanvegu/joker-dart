@@ -1,13 +1,14 @@
 import 'joker_matcher.dart';
 import '../joker_request.dart';
 
-class UrlMatcher implements JokerMatcher {
-  final String? host;
-  final String? path;
-  final String? method;
-
-  const UrlMatcher({this.host, this.path, this.method});
-
+/// Matches requests by host, path and method
+///
+/// Parameters that are null match any value.
+class const UrlMatcher({
+  final String? host,
+  final String? path,
+  final String? method,
+}) implements JokerMatcher {
   @override
   bool matches(JokerRequest request) {
     // Check method if specified
@@ -17,15 +18,20 @@ class UrlMatcher implements JokerMatcher {
     }
 
     // Check host if specified
-    if (host != null && request.uri.host != host) {
+    if (host != null && request.uri.host != host!.toLowerCase()) {
       return false;
     }
 
     // Check path if specified
-    if (path != null && request.uri.path != path) {
+    if (path != null && !_matchesPath(request.uri.path)) {
       return false;
     }
 
     return true;
+  }
+
+  bool _matchesPath(String requestPath) {
+    // Request paths are percent-encoded: '/josé' is requested as '/jos%C3%A9'.
+    return requestPath == path || requestPath == Uri(path: path).path;
   }
 }

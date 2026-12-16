@@ -1,0 +1,41 @@
+name: Release
+
+# Every push to main tags and releases the packages whose version is new.
+# It can be re-run safely: existing tags and releases are skipped.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/ci.yaml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          # Tags pushed with the default token do not start other workflows, so
+          # RELEASE_TOKEN is needed to publish to pub.dev automatically.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Check versions and changelogs
+        run: dart tool/release.dart check
+
+      - name: Create tags and releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tool/release.sh

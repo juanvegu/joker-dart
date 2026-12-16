@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:http/http.dart' as http;
 import 'package:joker_http/joker_http.dart'; // Re-exports Joker + adds createHttpClient
 import 'package:test/test.dart';
@@ -69,6 +71,44 @@ void main() {
       );
 
       expect(response.statusCode, 404);
+    });
+
+    test('supports binary bodies', () async {
+      Joker.start();
+      Joker.stubUrl(
+        response: JokerResponse(body: Uint8List.fromList([0, 159, 255])),
+      );
+
+      final response = await client.get(Uri.parse('https://api.test.com/img'));
+
+      expect(response.bodyBytes, [0, 159, 255]);
+    });
+
+    test('supports responses without body', () async {
+      Joker.start();
+      Joker.stubUrl(response: const JokerResponse(statusCode: 204));
+
+      final response = await client.delete(
+        Uri.parse('https://api.test.com/users/1'),
+      );
+
+      expect(response.statusCode, 204);
+      expect(response.body, isEmpty);
+    });
+
+    test('exposes header names in lowercase', () async {
+      Joker.start();
+      Joker.stubText(
+        text: '',
+        headers: {'Location': '/users/42', 'Content-Type': 'text/html'},
+      );
+
+      final response = await client.get(Uri.parse('https://api.test.com/'));
+
+      expect(response.headers, {
+        'location': '/users/42',
+        'content-type': 'text/html',
+      });
     });
   });
 }
