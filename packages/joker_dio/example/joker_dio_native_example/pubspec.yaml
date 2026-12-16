@@ -4,7 +4,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
@@ -19,6 +19,11 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+
+# Use joker from this repository instead of the published version
+dependency_overrides:
+  joker:
+    path: ../../../joker
 
 flutter:
   uses-material-design: true

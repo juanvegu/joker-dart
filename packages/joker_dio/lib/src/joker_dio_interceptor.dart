@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:joker/joker.dart';
 
@@ -7,6 +8,11 @@ import 'package:joker/joker.dart';
 /// when Joker is active and has matching stubs.
 ///
 /// This interceptor works on all platforms including web.
+///
+/// Stubbed responses behave like the ones Dio receives from the network:
+/// - Status codes rejected by `validateStatus` throw a [DioException].
+/// - `responseType`, `receiveTimeout` and cancel tokens are honored.
+/// - The `onResponse` and `onError` callbacks of all interceptors are called.
 ///
 /// Usage:
 /// ```dart
@@ -23,7 +29,10 @@ import 'package:joker/joker.dart';
 /// ```
 class JokerDioInterceptor extends Interceptor {
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     // Check if Joker is active
     if (!Joker.isActive) {
       // Continue with normal request
@@ -38,64 +47,64 @@ class JokerDioInterceptor extends Interceptor {
     );
 
     if (stub == null) {
-      // No stub found, make real request
+      // No stub found, continue with normal request
       handler.next(options);
       return;
     }
 
-    // Get the stubbed response
-    final jokerResponse = Joker.getResponseForStub(
-      stub,
+    // A bare Dio processes the stub exactly as a response from the network.
+    final dio = Dio()..httpClientAdapter = _StubAdapter(stub);
+    try {
+      final response = await dio.fetch<dynamic>(options);
+      // Dio returns null when an empty body is requested as JSON.
+      if (response.data == '' && options.responseType == .json) {
+        response.data = null;
+      }
+      handler.resolve(response, true);
+    } on DioException catch (e) {
+      handler.reject(e, true);
+    }
+  }
+}
+
+/// Adapter that answers with a stub instead of using the network
+class _StubAdapter(final JokerStub _stub) implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    // Consume the body so that upload progress is reported.
+    await requestStream?.drain<void>();
+
+    final response = Joker.getResponseForStub(
+      _stub,
       method: options.method,
       uri: options.uri,
+    )!;
+
+    final delay = response.delay ?? .zero;
+    final timeout = options.receiveTimeout ?? .zero;
+    if (timeout > Duration.zero && delay > timeout) {
+      await Future<void>.delayed(timeout);
+      throw DioException.receiveTimeout(
+        timeout: timeout,
+        requestOptions: options,
+      );
+    }
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+
+    return ResponseBody.fromBytes(
+      response.bytes,
+      response.statusCode,
+      headers: {
+        for (final MapEntry(:key, :value) in response.headers.entries)
+          key.toLowerCase(): [value],
+      },
     );
-
-    if (jokerResponse == null) {
-      // Shouldn't happen, but fallback to real request
-      handler.next(options);
-      return;
-    }
-
-    // Apply delay if specified
-    if (jokerResponse.delay != null) {
-      Future.delayed(jokerResponse.delay!).then((_) {
-        _resolveWithStub(jokerResponse, options, handler);
-      });
-    } else {
-      _resolveWithStub(jokerResponse, options, handler);
-    }
   }
 
-  void _resolveWithStub(
-    JokerResponse jokerResponse,
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) {
-    // Convert JokerResponse to Dio Response
-    final dioResponse = Response(
-      requestOptions: options,
-      statusCode: jokerResponse.statusCode,
-      headers: Headers.fromMap(
-        jokerResponse.headers.map((key, value) => MapEntry(key, [value])),
-      ),
-      data: _parseBody(jokerResponse.body, jokerResponse.headers),
-    );
-
-    handler.resolve(dioResponse);
-  }
-
-  /// Parses the response body based on content type
-  dynamic _parseBody(String body, Map<String, String> headers) {
-    final contentType = headers['content-type'] ?? '';
-
-    if (contentType.contains('application/json')) {
-      try {
-        return jsonDecode(body);
-      } catch (e) {
-        return body;
-      }
-    }
-
-    return body;
-  }
+  @override
+  void close({bool force = false}) {}
 }

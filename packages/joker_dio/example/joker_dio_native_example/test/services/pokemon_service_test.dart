@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:joker/joker.dart';
+import 'package:joker_dio/joker_dio.dart';
 import 'package:joker_dio_native_example/services/pokemon_service.dart';
+
 import '../test_helpers.dart';
 
 void main() {

@@ -122,12 +122,16 @@ Future<void> oneTimeStubs(Dio dio) async {
     data: {'error': 'No token'},
   );
 
-  // First request gets token, second gets error
-  final firstResponse = await dio.get('/token');
-  final secondResponse = await dio.get('/token');
+  // First request gets the token
+  final response = await dio.get('/token');
+  print('First: ${response.statusCode} - ${response.data}');
 
-  print('First: ${firstResponse.statusCode} - ${firstResponse.data}');
-  print('Second: ${secondResponse.statusCode} - ${secondResponse.data}');
+  // Second one fails, as Dio does with any 401 from the network
+  try {
+    await dio.get('/token');
+  } on DioException catch (e) {
+    print('Second: ${e.response?.statusCode} - ${e.response?.data}');
+  }
   print('✅ One-time stubs work!\n');
 }
 

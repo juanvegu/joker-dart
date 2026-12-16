@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:joker/joker.dart';
+import 'package:joker_dio/joker_dio.dart';
 
 /// Test helper utilities for Pokemon API tests using Joker
 class TestHelpers {

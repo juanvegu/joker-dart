@@ -20,9 +20,7 @@ On native platforms (mobile, desktop, server), Joker uses `HttpOverrides` to aut
 ```yaml
 dependencies:
   dio: any
-
-dev_dependencies:
-  joker_dio: ^0.1.1+1  # Includes joker as dependency
+  joker_dio: ^0.2.0  # Includes joker as dependency
 ```
 
 > **Note**: You don't need to add `joker` separately - `joker_dio` includes it and re-exports everything!
@@ -201,6 +199,26 @@ dio.interceptors.add(AuthInterceptor());
 3. **Platform Agnostic**: Same service code works on native and web
 4. **Flexible**: Easy to add/remove interceptors or change configuration
 
+## Error Responses
+
+Stubs behave like real responses, so a 404 or a 500 throws a `DioException`:
+
+```dart
+Joker.stubJson(
+  path: '/users/1',
+  statusCode: 404,
+  data: {'error': 'Not found'},
+);
+
+try {
+  await dio.get('/users/1');
+} on DioException catch (e) {
+  print(e.response?.statusCode); // 404
+}
+```
+
+Use `validateStatus` to change which status codes are errors, as with any Dio request.
+
 ## Platform Behavior
 
 - **Native** (mobile, desktop, server): The interceptor provides explicit stub matching even though HttpOverrides works automatically
@@ -223,4 +241,4 @@ dio.interceptors.add(JokerDioInterceptor());
 // Now Dio will check Joker stubs
 ```
 
-For more examples and documentation, see the [main Joker README](https://github.com/juanvegu/joker_dart).
+For more examples and documentation, see the [main Joker README](https://github.com/juanvegu/joker-dart).
