@@ -98,8 +98,17 @@ jobs:
 
       - name: Generate Simplified LCOV summary
         id: lcov_summary
+        env:
+          # In pull requests HEAD is a temporary merge commit
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          COMMIT_SHA=$(git rev-parse --short HEAD)
+          COMMIT_SHA=${HEAD_SHA:0:7}
+
+          # Prints "92.6% (412 of 445 lines)". The number of dots after "lines"
+          # changes between lcov versions.
+          lines_coverage() {
+            lcov --summary "$1" | sed -n 's/^ *lines\.*: *//p'
+          }
 
           SUMMARY_BODY="### 📊 Code Coverage for commit \`$COMMIT_SHA\`\n\n"
           SUMMARY_BODY+="| Package | Lines Coverage |\n"
@@ -122,15 +131,14 @@ jobs:
             lcov --extract "coverage/lcov_filtered.info" "packages/$PKG_NAME/*" --output "coverage/${PKG_NAME}_coverage.info" --ignore-errors empty,unused
             
             if [ -s "coverage/${PKG_NAME}_coverage.info" ]; then
-              PKG_SUMMARY=$(lcov --summary "coverage/${PKG_NAME}_coverage.info")
-              LINES=$(echo "$PKG_SUMMARY" | grep "lines......:" | awk '{print $2, $3, $4, $5, $6}')
-              SUMMARY_BODY+="| **$PKG_NAME** | \`$LINES\` |\n"
+              PKG_COVERAGE=$(lines_coverage "coverage/${PKG_NAME}_coverage.info")
+              SUMMARY_BODY+="| **$PKG_NAME** | \`$PKG_COVERAGE\` |\n"
             else
               SUMMARY_BODY+="| **$PKG_NAME** | No tests found |\n"
             fi
           done
 
-          OVERALL_LINES_COVERAGE=$(lcov --summary coverage/lcov_filtered.info | grep "lines......:" | awk '{print $2, $3, $4, $5, $6}')
+          OVERALL_LINES_COVERAGE=$(lines_coverage coverage/lcov_filtered.info)
           SUMMARY_BODY+="\n---\n"
           SUMMARY_BODY+="**Total Coverage:** \`$OVERALL_LINES_COVERAGE\`"
 
